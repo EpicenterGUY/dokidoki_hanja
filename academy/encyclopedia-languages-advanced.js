@@ -240,7 +240,7 @@
   ],
   [
     138,
-    "TypeScript 유니언·타입 좁히기·제네릭",
+    "TypeScript 유니언·타입 좁히기",
     "실행 전에 코드의 계약을 더 명확히 하기",
     "TypeScript는 JavaScript에 타입 표현과 정적 검사를 더한다. 유니언은 여러 타입의 가능성을 표현하며 판별 가능한 공통 속성을 검사해 타입을 좁힐 수 있다. 외부 JSON의 실제 데이터는 타입 선언만으로 검증되지 않는다.",
     "type State =\n  {kind:'playing', hp:number} |\n  {kind:'ended', winner:string};\nfunction label(s:State):string {\n  if(s.kind==='playing')return `HP ${s.hp}`;\n  return s.winner;\n}\nconsole.log(label({kind:'playing',hp:100}));",

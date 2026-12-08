@@ -1,0 +1,17 @@
+/* EDU011: design and usability teaching models, not production balance. */
+(function(root){
+'use strict';
+const roster=[{id:'a',role:'공격',damage:80,sustain:25,control:10,mobility:80},{id:'t',role:'탱커',damage:40,sustain:90,control:40,mobility:35},{id:'s',role:'지원',damage:30,sustain:80,control:25,mobility:45},{id:'c',role:'제어',damage:45,sustain:35,control:90,mobility:55}];
+const designFields=['loop','goal','controls','feedback','failure'];
+function design(x){const missing=designFields.filter(k=>typeof x?.[k]!=='string'||!x[k].trim());return {complete:missing.length===0,missing}}
+function team(ids){if(!Array.isArray(ids)||ids.length!==3)throw Error('3명 선택');const members=ids.map(id=>roster.find(r=>r.id===id));if(members.some(x=>!x))throw Error('알 수 없는 역할');const totals=Object.fromEntries(['damage','sustain','control','mobility'].map(k=>[k,members.reduce((sum,x)=>sum+x[k],0)]));return {totals,diversity:new Set(members.map(x=>x.role)).size,roles:members.map(x=>x.role)}}
+function cue(x){const checks={windup:Number.isFinite(x.windup)&&x.windup>=150,shape:x.shape===true,team:x.team===true,contrast:x.contrast===true};return {checks,ok:Object.values(checks).every(Boolean)}}
+function motion(x){const checks={anticipation:Number.isFinite(x.anticipation)&&x.anticipation>=80,impact:Number.isFinite(x.impact)&&x.impact>0,recovery:Number.isFinite(x.recovery)&&x.recovery>=100,sync:x.sync===true};return {checks,ok:Object.values(checks).every(Boolean)}}
+function layout(width,button,gap,count=4){if(![width,button,gap,count].every(Number.isFinite)||width<=0||button<=0||gap<0||!Number.isInteger(count)||count<1||count>20)throw Error('레이아웃 수치 오류');const required=button*count+gap*(count-1);return {required,fits:required<=width,target:button>=44,ok:required<=width&&button>=44}}
+const qaKeys=['reproduction','expected','actual','device','evidence'];
+function report(x){const missing=qaKeys.filter(k=>typeof x?.[k]!=='string'||!x[k].trim());return {complete:!missing.length,missing}}
+function markdown(x){if(!report(x).complete)throw Error('검증 기록 누락');return '# 게임 품질 검수 기록\n\n'+qaKeys.map((k,i)=>'## '+['재현 조건','기대 결과','실제 결과','환경','근거 및 미검증 범위'][i]+'\n'+x[k].trim()).join('\n\n')}
+function tests(){const r=[];function t(name,f){try{r.push({name,ok:!!f()})}catch(e){r.push({name,ok:false,error:String(e)})}}const throws=f=>{try{f();return false}catch{return true}};
+t('게임 기획 필수 항목',()=>design(Object.fromEntries(designFields.map(k=>[k,'내용']))).complete);t('기획 누락',()=>!design({loop:'이동'}).complete);t('동일 역할 편중',()=>team(['a','a','a']).diversity===1);t('세 역할 조합',()=>team(['a','t','s']).diversity===3);t('공격 합산',()=>team(['a','t','s']).totals.damage===150);t('팀 크기 오류',()=>throws(()=>team(['a'])));t('잘못된 역할',()=>throws(()=>team(['a','t','x'])));t('예고 부족',()=>!cue({windup:100,shape:true,team:true,contrast:true}).ok);t('색 외 단서 필요',()=>!cue({windup:200,shape:false,team:true,contrast:true}).ok);t('가독성 조건',()=>cue({windup:200,shape:true,team:true,contrast:true}).ok);t('모션 조건',()=>motion({anticipation:100,impact:50,recovery:150,sync:true}).ok);t('판정 동기화 조건',()=>!motion({anticipation:100,impact:50,recovery:150,sync:false}).ok);t('좁은 화면 넘침',()=>!layout(200,60,8).fits);t('작은 버튼 검출',()=>!layout(360,30,8).target);t('정상 배치',()=>layout(360,56,8).ok);t('정확한 경계 배치',()=>layout(200,44,8).fits);t('검수 근거 누락',()=>!report({}).complete);t('검수 문서 생성',()=>markdown(Object.fromEntries(qaKeys.map(k=>[k,'내용']))).includes('미검증 범위'));return r}
+root.AcademyDesign={roster,designFields,design,team,cue,motion,layout,qaKeys,report,markdown,tests};
+})(globalThis);

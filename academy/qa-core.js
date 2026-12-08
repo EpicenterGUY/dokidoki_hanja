@@ -1,0 +1,19 @@
+/* EDU009: deterministic QA and performance teaching functions. */
+(function(root){
+'use strict';
+const cases=[{name:'일반 피해',hp:100,damage:25,want:75},{name:'정확히 0',hp:25,damage:25,want:0},{name:'초과 피해',hp:20,damage:100,want:0},{name:'이미 사망',hp:0,damage:10,want:0},{name:'피해 0',hp:100,damage:0,want:100}];
+function damage(hp,dmg,mode='fixed'){if(!Number.isFinite(hp)||!Number.isFinite(dmg)||hp<0||dmg<0)throw Error('입력 범위 오류');if(mode==='bug')return hp-dmg;if(mode==='regression')return Math.max(0,hp-dmg*2);return Math.max(0,hp-dmg)}
+function runCases(mode,indices=cases.map((_,i)=>i)){return indices.map(i=>{const c=cases[i],actual=damage(c.hp,c.damage,mode);return {...c,actual,ok:actual===c.want}})}
+function percentile(data,p){if(!Array.isArray(data)||!data.length||data.some(x=>!Number.isFinite(x)||x<=0)||!Number.isFinite(p)||p<0||p>1)throw Error('유효한 양수 표본 필요');const a=[...data].sort((a,b)=>a-b);return a[Math.max(0,Math.ceil(a.length*p)-1)]}
+function frameStats(data){const p95=percentile(data,.95),mean=data.reduce((a,b)=>a+b,0)/data.length;return {n:data.length,mean,fps:1000/mean,p95,max:Math.max(...data),slow:data.filter(x=>x>1000/60).length}}
+function compare(before,after){const a=frameStats(before),b=frameStats(after);return {before:a,after:b,meanReduction:100*(1-b.mean/a.mean),p95Reduction:100*(1-b.p95/a.p95)}}
+function sample(count){if(!Number.isInteger(count)||count<1||count>30000)throw Error('표본 수 범위');return Array.from({length:count},(_,i)=>({id:'hero-'+i,hp:i%180+1}))}
+function linear(items,ids){let checks=0,sum=0;for(const id of ids){for(const item of items){checks++;if(item.id===id){sum+=item.hp;break}}}return{sum,checks}}
+function indexed(items,ids){const map=new Map();let checks=0,sum=0;for(const item of items){map.set(item.id,item.hp);checks++}for(const id of ids){checks++;sum+=map.get(id)??0}return{sum,checks}}
+function benchmark(count,queries){if(!Number.isInteger(queries)||queries<1||queries>300)throw Error('질의 수 범위');const items=sample(count),ids=Array.from({length:queries},(_,i)=>'hero-'+((i*7919+count-1)%count));return{linear:linear(items,ids),indexed:indexed(items,ids)}}
+function gate(status){const required=['syntax','unit','regression','build'];return {allowed:required.every(k=>status[k]==='pass'),blocked:required.filter(k=>status[k]!=='pass')}}
+function tests(){const r=[];function t(name,f){try{r.push({name,ok:!!f()})}catch(e){r.push({name,ok:false,error:String(e)})}}const throws=f=>{try{f();return false}catch{return true}};
+t('일반 피해',()=>damage(100,25)===75);t('초과 피해 제한',()=>damage(20,100)===0);t('음수 입력 거절',()=>throws(()=>damage(100,-1)));t('NaN 거절',()=>throws(()=>damage(NaN,1)));t('버그 재현',()=>runCases('bug').some(c=>!c.ok));t('정상 구현 5개 통과',()=>runCases('fixed').every(c=>c.ok));t('회귀 검출',()=>runCases('regression').some(c=>!c.ok));t('경계만 고쳐도 일반 회귀 탐지',()=>runCases('regression',[2]).every(c=>c.ok)&&!runCases('regression',[0])[0].ok);
+t('평균 프레임 시간',()=>frameStats([10,20]).mean===15);t('FPS 환산',()=>frameStats([20,20]).fps===50);t('p95 nearest rank',()=>percentile(Array.from({length:20},(_,i)=>i+1),.95)===19);t('입력 불변',()=>{let a=[3,1,2];percentile(a,.5);return a.join(',')==='3,1,2'});t('빈 표본 거절',()=>throws(()=>frameStats([])));t('0ms 거절',()=>throws(()=>frameStats([0])));t('평균 절감률',()=>compare([20],[10]).meanReduction===50);t('느린 프레임 검출',()=>frameStats([10,17,30]).slow===2);t('검색 결과 일치',()=>{const b=benchmark(1000,100);return b.linear.sum===b.indexed.sum});t('반복 작업 감소',()=>{const b=benchmark(1000,100);return b.indexed.checks<b.linear.checks});t('CI 실패 차단',()=>!gate({syntax:'pass',unit:'pass',regression:'fail',build:'pass'}).allowed);t('CI 누락 차단',()=>!gate({syntax:'pass',unit:'pass',build:'pass'}).allowed);t('CI 전부 통과',()=>gate({syntax:'pass',unit:'pass',regression:'pass',build:'pass'}).allowed);return r}
+root.AcademyQA={cases,damage,runCases,percentile,frameStats,compare,sample,linear,indexed,benchmark,gate,tests};
+})(globalThis);

@@ -30,7 +30,7 @@ function review(s){if(s.pr?.status!=='open')throw Error('열린 PR이 없습니�
 function mergePR(s){const p=s.pr;if(p?.status!=='open'||!p.reviewed||p.sourceHead!==s.branches[p.source]||p.targetHead!==s.branches[p.target])throw Error('최신 PR 변경을 먼저 검토하세요.');if(s.branch!==p.target)throw Error('대상 브랜치로 이동하세요.');const result=merge(s,p.source);if(result==='conflict'){p.reviewed=false;return result}p.status='merged';s.events.push({type:'pr-merged'});return result}
 function revert(s){requireClean(s);const h=head(s);if(h.parents.length!==1)throw Error('이 모형은 일반 커밋 되돌리기만 지원합니다.');const files=s.commits[h.parents[0]].files,id=record(s,files,'Revert '+h.id,[h.id]);s.work=clone(files);s.events.push({type:'revert',id});return id}
 function quality(files){try{const h=JSON.parse(files['hero.json']);return Number.isFinite(h.hp)&&h.hp>0&&Number.isFinite(h.damage)&&h.damage>0}catch(e){return false}}
-function deploy(s){if(s.branch!=='main'||!clean(s)||!quality(head(s).files))throw Error('깨끗한 main과 데이터 검사 통과가 필요합니다.');s.deploy=head(s).id;s.events.push({type:'deploy',id:s.deploy});return s.deploy}
+function deploy(s){if(s.branch!=='main'||!clean(s)||!quality(head(s).files)){s.events.push({type:'deploy-failed',id:head(s).id});throw Error('깨끗한 main과 데이터 검사 통과가 필요합니다.');}s.deploy=head(s).id;s.events.push({type:'deploy',id:s.deploy});return s.deploy}
 function change(s,p,v,msg='Update'){edit(s,p,v);add(s);return commit(s,msg)}
 function tests(){const r=[];function t(name,f){try{r.push({name,ok:!!f()})}catch(e){r.push({name,ok:false,error:String(e)})}}const throws=f=>{try{f();return false}catch(e){return true}};
 t('초기 HEAD',()=>head(create()).id==='c0');t('작업 변경과 HEAD 분리',()=>{let s=create();edit(s,'README.md','new');return head(s).files['README.md']!==s.work['README.md']});
@@ -54,5 +54,5 @@ t('잘못된 데이터 배포 차단',()=>{let s=create();change(s,'hero.json','
 t('main 배포 기록',()=>{let s=create();return deploy(s)==='c0'&&s.deploy==='c0'});
 t('위험 경로 차단',()=>throws(()=>edit(create(),'../x','a'))&&throws(()=>edit(create(),'__proto__','a')));
 return r}
-root.AcademyGit={create,head,clean,edit,remove,add,commit,discard,branch,checkout,diff,merge,resolve,finishMerge,abortMerge,openPR,review,mergePR,revert,quality,deploy,change,tests,ancestors};
+root.AcademyGit={create,head,clean,edit,remove,add,commit,discard,branch,checkout,diff,merge,resolve,finishMerge,abortMerge,openPR,review,mergePR,revert,quality,deploy,change,tests,ancestors,base};
 })(globalThis);

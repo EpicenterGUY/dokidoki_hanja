@@ -93,3 +93,18 @@ textarea.academy-code-input:focus{border-color:#83e9d4;outline:2px solid #83e9d4
 @media(max-width:360px){.academy-header .academy-brand small{display:none}.academy-brand b{font-size:11px}.academy-mark{width:28px;height:28px}.academy-toplinks{gap:5px}.academy-toplinks a{font-size:11px}.academy-version{font-size:9px}.academy-course-footer{font-size:11px}.academy-ring{width:90px}.academy-jumps button{flex:1 1 40%}.academy-hero h1{font-size:29px!important}.academy-lab main>section,.academy-workspace>section{padding:12px}.academy-stat span{font-size:11px}}
 @media(orientation:landscape) and (max-height:480px){.academy-header{position:relative}.academy-jump-target{scroll-margin-top:12px}html{scroll-padding-top:12px}.academy-lab .academy-workspace #game{height:390px}}
 @media print{.academy-jumps,.academy-editor-tools,.academy-web-tabs{display:none!important}}
+
+/* EDU015: narrow-screen and navigation hardening */
+.academy-lesson-stepper{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin:10px 0 12px}
+.academy-lesson-stepper button{min-height:48px;padding:8px 5px;font-size:13px}
+.academy-lesson-stepper span{font:600 12px ui-monospace,monospace;color:#b4cfdf;text-align:center}
+.academy-lab select#lesson{width:100%;max-width:100%;text-overflow:ellipsis}
+.academy-header .academy-toplinks{flex:none}.academy-brand{min-width:0}.academy-brand>span:last-child{min-width:0}.academy-brand b{overflow:hidden;text-overflow:ellipsis}
+.academy-workspace>section,.academy-web-workspace>div,.academy-lab .grid>div,.academy-foundation .split>div{min-width:0}
+.academy-lab pre,.academy-foundation pre{max-width:100%;overflow:auto;overflow-wrap:anywhere}
+.academy-lab input,.academy-lab select,.academy-foundation input,.academy-foundation select{max-width:100%;min-width:0}
+.academy-lab button,.academy-foundation button{max-width:100%;overflow-wrap:anywhere}
+.academy-lab label,.academy-foundation label{overflow-wrap:anywhere}
+.academy-lab canvas,.academy-lab iframe,.academy-foundation canvas{max-width:100%}
+@media(max-width:430px){.academy-header .academy-version{display:none}.academy-header .academy-brand{flex:1}.academy-header .academy-toplinks{gap:4px}.academy-header .academy-toplinks>a{white-space:nowrap}.academy-hero{grid-template-columns:minmax(0,1fr)}.academy-actions>*{min-width:0}.academy-lesson-stepper{gap:5px}.academy-lesson-stepper button{font-size:12px}.academy-lab .grid,.academy-foundation .split{min-width:0}.academy-lab .row,.academy-foundation .row{max-width:100%}.academy-foundation .footer-nav button{min-width:0;flex:1}}
+@media(max-width:350px){.academy-stat small{font-size:10px}.academy-stat{padding:10px}.academy-course-footer{flex-wrap:wrap}.academy-header .academy-brand b{font-size:12px}.academy-hero h1{font-size:28px!important}.academy-editor-tools button{min-width:42px}}

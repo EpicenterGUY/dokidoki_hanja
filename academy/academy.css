@@ -167,3 +167,6 @@ textarea.academy-code-input:focus{border-color:#83e9d4;outline:2px solid #83e9d4
 
 /* EDU019 categorized glossary */
 .term-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0}.term-category-grid button{font-size:13px;line-height:1.45;text-align:left;min-height:48px;white-space:normal}.term-category-label{display:block;font-size:12px;color:var(--sub);margin-bottom:5px}.glossary-entry h2{overflow-wrap:anywhere}.book-glossary details>summary{font-size:.9em}.academy-reading .term-category-grid button[aria-pressed=true]{border-color:#16806f;outline:2px solid #16806f;outline-offset:0}@media(max-width:350px){.term-category-grid{grid-template-columns:1fr}}
+
+/* EDU021 calculation demos */
+.encyclopedia-experiment[hidden]{display:none!important}.encyclopedia-experiment label{margin:10px 0;display:grid;gap:5px}.encyclopedia-experiment input[type=range]{width:100%;min-height:44px;accent-color:#16806f}.encyclopedia-experiment .exp-result{font-size:1.25em;font-weight:750;overflow-wrap:anywhere}.exp-viz{display:grid;gap:10px}.exp-viz svg{width:min(100%,260px);margin:auto}.exp-track{height:10px;border-radius:8px;background:var(--rule);overflow:hidden}.exp-track i{display:block;height:100%;background:#16806f;border-radius:8px}.exp-viz span{font-size:13px}
